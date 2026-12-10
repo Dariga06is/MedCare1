@@ -1,0 +1,22 @@
+$kind: http-request
+name: http://localhost:3000/api/lab/clinics/40
+description: ""
+url: http://localhost:3000/api/lab/clinics/40
+method: DELETE
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"DELETE successful\", function () {\r
+
+      \    pm.expect([200, 204]).to.include(pm.response.code);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"DELETE response time under 2000ms\", function () {\r
+
+      \    pm.expect(pm.response.responseTime).to.be.below(2000);\r
+
+      });"
+    language: text/javascript
+order: 4000

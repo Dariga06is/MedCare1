@@ -1,0 +1,45 @@
+$kind: http-request
+name: http://localhost:3000/api/lab/clinics/39
+description: ""
+url: http://localhost:3000/api/lab/clinics/39
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \  \"name\": \"Postman Updated Clinic\",\r
+
+    \  \"address\": \"Astana, Test 30\",\r
+
+    \  \"type\": \"private\",\r
+
+    \  \"phone\": \"+77001234569\"\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"PUT status is 200\", function () {\r
+
+      \    pm.response.to.have.status(200);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Clinic ID is 39\", function () {\r
+
+      \    pm.expect(pm.response.json().id).to.eql(39);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Clinic name updated\", function () {\r
+
+      \    pm.expect(pm.response.json().name)\r
+
+      \      .to.eql(\"Postman Updated Clinic\");\r
+
+      });"
+    language: text/javascript
+order: 3000

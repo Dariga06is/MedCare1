@@ -1,0 +1,29 @@
+$kind: http-request
+name: http://localhost:3000/api/lab/clinics
+description: ""
+url: http://localhost:3000/api/lab/clinics
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Status code is 200", function () {
+          pm.response.to.have.status(200);
+      });
+
+      pm.test("Response time is less than 500ms", function () {
+          pm.expect(pm.response.responseTime).to.be.below(500);
+      });
+
+      pm.test("Response body is an array", function () {
+          pm.expect(pm.response.json()).to.be.an('array');
+      });
+
+      pm.test("Response contains clinic objects with required fields", function () {
+          const jsonData = pm.response.json();
+          pm.expect(jsonData.length).to.be.at.least(1);
+          pm.expect(jsonData[0]).to.have.property('id');
+          pm.expect(jsonData[0]).to.have.property('name');
+          pm.expect(jsonData[0]).to.have.property('type');
+      });
+    language: text/javascript
+order: 2000

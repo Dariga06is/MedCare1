@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="kk">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>MEDCARE — Клиникалар картасы</title>
+
+    <!-- Leaflet -->
+    <link
+        rel="stylesheet"
+        href="/js/vendor/leaflet/leaflet.css"
+    >
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f9fc;
+            color: #334e68;
+        }
+
+
+        /* ===================================
+           SIDEBAR
+        =================================== */
+
+        .sidebar {
+            position: fixed;
+
+            left: 0;
+            top: 0;
+
+            width: 260px;
+            height: 100vh;
+
+            background: white;
+
+            border-right: 1px solid #e3edf4;
+
+            padding: 25px 18px;
+
+            overflow-y: auto;
+
+            z-index: 1000;
+
+            box-shadow:
+                4px 0 20px rgba(25, 70, 100, 0.05);
+        }
+
+
+        /* LOGO */
+
+        .logo {
+            display: flex;
+
+            align-items: center;
+
+            gap: 12px;
+
+            padding: 5px 8px 22px;
+
+            border-bottom: 1px solid #edf2f6;
+
+            margin-bottom: 20px;
+        }
+
+
+        .logo-icon {
+
+            width: 45px;
+            height: 45px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            border-radius: 13px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #20a4eb,
+                    #087bc4
+                );
+
+            color: white;
+
+            font-size: 25px;
+
+            font-weight: bold;
+
+            box-shadow:
+                0 6px 15px
+                rgba(8, 123, 196, 0.22);
+        }
+
+
+        .logo h2 {
+
+            margin: 0;
+
+            font-size: 23px;
+
+            color: #17486c;
+        }
+
+
+        .logo span {
+
+            display: block;
+
+            margin-top: 3px;
+
+            font-size: 12px;
+
+            color: #91a1ad;
+        }
+
+
+        /* ===================================
+           MENU
+        =================================== */
+
+        .menu {
+
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 5px;
+        }
+
+
+        .menu a {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 11px;
+
+            padding: 11px 13px;
+
+            border-radius: 11px;
+
+            text-decoration: none;
+
+            color: #536d80;
+
+            font-size: 14px;
+
+            transition: 0.2s;
+        }
+
+
+        .menu a:hover {
+
+            background: #eef8ff;
+
+            color: #087fc9;
+
+            transform: translateX(3px);
+        }
+
+
+        .menu a.active {
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #e7f6ff,
+                    #eef9ff
+                );
+
+            color: #0785d1;
+
+            font-weight: 700;
+
+            border-left: 3px solid #1597df;
+        }
+
+
+        .menu a span:first-child {
+
+            width: 22px;
+
+            text-align: center;
+
+            font-size: 17px;
+        }
+
+
+        /* МАМАНДЫҚТАР */
+
+        .menu-title {
+
+            margin:
+
+                22px 10px
+                8px;
+
+            color: #9aabb8;
+
+            font-size: 11px;
+
+            font-weight: 700;
+
+            letter-spacing: 1.2px;
+        }
+
+
+        /* ===================================
+           MAIN PAGE
+        =================================== */
+
+        .map-page {
+
+            margin-left: 260px;
+
+            padding: 28px;
+
+            min-height: 100vh;
+        }
+
+
+        /* ===================================
+           HEADER
+        =================================== */
+
+        .map-head {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            gap: 20px;
+
+            margin-bottom: 18px;
+        }
+
+
+        .map-head h1 {
+
+            margin: 0 0 7px;
+
+            color: #153b5b;
+
+            font-size: 29px;
+        }
+
+
+        .map-head p {
+
+            margin: 0;
+
+            color: #71879a;
+
+            font-size: 14px;
+        }
+
+
+        /* LOCATION */
+
+        .locate-btn {
+
+            border: 1px solid #cde3f2;
+
+            background: #eaf6ff;
+
+            padding: 11px 17px;
+
+            border-radius: 12px;
+
+            cursor: pointer;
+
+            color: #0875c1;
+
+            font-weight: 700;
+
+            transition: 0.2s;
+        }
+
+
+        .locate-btn:hover {
+
+            background: #087fc9;
+
+            color: white;
+
+            transform: translateY(-2px);
+        }
+
+
+        /* ===================================
+           FILTER
+        =================================== */
+
+        .filter-box {
+
+            background: white;
+
+            border: 1px solid #e3edf4;
+
+            border-radius: 18px;
+
+            padding: 16px 18px;
+
+            margin: 18px 0;
+
+            box-shadow:
+                0 8px 24px
+                rgba(27, 75, 110, 0.06);
+        }
+
+
+        .filter-row {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 10px;
+
+            flex-wrap: wrap;
+        }
+
+
+        .filter-row + .filter-row {
+
+            margin-top: 12px;
+
+            padding-top: 12px;
+
+            border-top: 1px solid #edf3f7;
+        }
+
+
+        .filter-label {
+
+            min-width: 105px;
+
+            font-size: 13px;
+
+            font-weight: 800;
+
+            color: #385a73;
+        }
+
+
+        .filters {
+
+            display: flex;
+
+            gap: 8px;
+
+            flex-wrap: wrap;
+        }
+
+
+        .filter-btn {
+
+            border: 1px solid #d7e4ed;
+
+            background: white;
+
+            padding: 10px 15px;
+
+            border-radius: 12px;
+
+            cursor: pointer;
+
+            font-weight: 700;
+
+            color: #526b7e;
+
+            transition: 0.2s;
+        }
+
+
+        .filter-btn:hover {
+
+            transform: translateY(-2px);
+
+            border-color: #1684d5;
+
+            color: #1684d5;
+
+            background: #f3faff;
+        }
+
+
+        .filter-btn.active {
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #1999e1,
+                    #087dc7
+                );
+
+            color: white;
+
+            border-color: #1684d5;
+
+            box-shadow:
+                0 5px 14px
+                rgba(22, 132, 213, 0.22);
+        }
+
+
+        /* ===================================
+           MAP GRID
+        =================================== */
+
+        .map-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                minmax(0, 1fr)
+                330px;
+
+            gap: 18px;
+        }
+
+
+        /* MAP */
+
+        .map-box {
+
+            background: white;
+
+            border-radius: 18px;
+
+            padding: 10px;
+
+            box-shadow:
+                0 8px 30px
+                rgba(27, 75, 110, 0.08);
+        }
+
+
+        #map, #map2gis {
+
+            height: 620px;
+
+            border-radius: 13px;
+        }
+
+
+        .note {
+
+            font-size: 12px;
+
+            color: #7a8d9c;
+
+            margin-top: 10px;
+
+            padding: 3px 5px;
+        }
+
+
+        /* ===================================
+           CLINIC PANEL
+        =================================== */
+
+        .clinic-panel {
+
+            background: white;
+
+            border-radius: 18px;
+
+            padding: 18px;
+
+            box-shadow:
+                0 8px 30px
+                rgba(27, 75, 110, 0.08);
+
+            max-height: 640px;
+
+            overflow-y: auto;
+        }
+
+
+        .clinic-panel h3 {
+
+            margin-top: 0;
+
+            color: #173d5b;
+        }
+
+
+        .result-count {
+
+            font-size: 12px;
+
+            color: #7890a2;
+
+            margin: -5px 0 14px;
+        }
+
+
+        /* CLINIC CARD */
+
+        .clinic-card {
+
+            border: 1px solid #e2ebf1;
+
+            border-radius: 15px;
+
+            padding: 15px;
+
+            margin-bottom: 12px;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+
+            background: white;
+        }
+
+
+        .clinic-card:hover {
+
+            border-color: #1684d5;
+
+            transform: translateY(-2px);
+
+            box-shadow:
+                0 7px 20px
+                rgba(22, 132, 213, 0.09);
+        }
+
+
+        .clinic-card h3 {
+
+            font-size: 15px;
+
+            margin: 0 0 7px;
+        }
+
+
+        .clinic-card p {
+
+            font-size: 12px;
+
+            color: #71879a;
+
+            margin: 4px 0;
+        }
+
+
+        /* BADGE */
+
+        .badge {
+
+            display: inline-block;
+
+            font-size: 11px;
+
+            font-weight: 700;
+
+            padding: 5px 9px;
+
+            border-radius: 20px;
+
+            margin-bottom: 8px;
+        }
+
+
+        .public {
+
+            background: #e9f6ee;
+
+            color: #27814b;
+        }
+
+
+        .private {
+
+            background: #fff0e5;
+
+            color: #b35b17;
+        }
+
+
+        /* BOOK */
+
+        .book {
+
+            display: inline-block;
+
+            margin-top: 9px;
+
+            padding: 8px 13px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #1999e1,
+                    #087dc7
+                );
+
+            color: white;
+
+            text-decoration: none;
+
+            border-radius: 8px;
+
+            font-size: 12px;
+
+            font-weight: bold;
+
+            transition: 0.2s;
+        }
+
+
+        .book:hover {
+
+            transform: translateY(-1px);
+
+            box-shadow:
+                0 5px 13px
+                rgba(8, 125, 199, 0.25);
+        }
+
+
+        .leaflet-popup-content .book {
+
+            color: white;
+        }
+
+
+        /* EMPTY */
+
+        .empty {
+
+            padding: 35px 15px;
+
+            text-align: center;
+
+            color: #7890a2;
+
+            background: #f8fbfd;
+
+            border-radius: 14px;
+        }
+
+
+        /* SCROLLBAR */
+
+        .sidebar::-webkit-scrollbar,
+        .clinic-panel::-webkit-scrollbar {
+
+            width: 6px;
+        }
+
+
+        .sidebar::-webkit-scrollbar-thumb,
+        .clinic-panel::-webkit-scrollbar-thumb {
+
+            background: #d2e1eb;
+
+            border-radius: 10px;
+        }
+
+
+        /* ===================================
+           RESPONSIVE
+        =================================== */
+
+        @media (max-width: 1000px) {
+
+            .sidebar {
+
+                position: relative;
+
+                width: 100%;
+
+                height: auto;
+            }
+
+
+            .map-page {
+
+                margin-left: 0;
+            }
+
+
+            .map-grid {
+
+                grid-template-columns: 1fr;
+            }
+
+
+            .clinic-panel {
+
+                max-height: none;
+            }
+
+
+            #map, #map2gis {
+
+                height: 500px;
+            }
+        }
+
+
+        @media (max-width: 600px) {
+
+            .map-page {
+
+                padding: 14px;
+            }
+
+
+            .map-head {
+
+                display: block;
+            }
+
+
+            .locate-btn {
+
+                margin-top: 15px;
+            }
+
+
+            .filter-row {
+
+                display: block;
+            }
+
+
+            .filter-label {
+
+                display: block;
+
+                margin-bottom: 10px;
+            }
+
+
+            .filters {
+
+                flex-wrap: nowrap;
+
+                overflow-x: auto;
+
+                padding-bottom: 5px;
+            }
+
+
+            .filter-btn {
+
+                white-space: nowrap;
+            }
+
+
+            #map, #map2gis {
+
+                height: 430px;
+            }
+        }
+
+    </style>
+<link rel="stylesheet" href="css/medcare-unified.css">
+</head>
+
+
+<body>
+
+
+<!-- ===============================
+     SIDEBAR
+================================ -->
+
+<aside class="sidebar">
+
+    <div class="logo">
+
+        <div class="logo-icon">
+            ✚
+        </div>
+
+        <div>
+
+            <h2>MedCare</h2>
+
+            <span>
+                Medical Platform
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <nav class="menu">
+
+        <a href="index.html">
+
+            <span>🏠</span>
+
+            <span>Басты бет</span>
+
+        </a>
+
+
+        <a href="map.html" class="active">
+
+            <span>🗺️</span>
+
+            <span>Клиникалар картасы</span>
+
+        </a>
+
+
+        <div class="menu-title">
+            МАМАНДЫҚТАР
+        </div>
+
+
+        <a href="specialties/dentistry.html">
+
+            <span>🦷</span>
+
+            <span>Стоматология</span>
+
+        </a>
+
+
+        <a href="specialties/therapist.html">
+
+            <span>🩺</span>
+
+            <span>Терапевт</span>
+
+        </a>
+
+
+        <a href="specialties/neurologist.html">
+
+            <span>🧠</span>
+
+            <span>Невропатолог</span>
+
+        </a>
+
+
+        <a href="specialties/ophthalmologist.html">
+
+            <span>👁️</span>
+
+            <span>Офтальмолог</span>
+
+        </a>
+
+
+        <a href="specialties/traumatologist.html">
+
+            <span>🦴</span>
+
+            <span>Травматолог</span>
+
+        </a>
+
+
+        <a href="specialties/gynecologist.html">
+
+            <span>👩‍⚕️</span>
+
+            <span>Гинеколог</span>
+
+        </a>
+
+
+        <a href="specialties/urologist.html">
+
+            <span>👨‍⚕️</span>
+
+            <span>Уролог</span>
+
+        </a>
+
+
+        <a href="specialties/cardiologist.html">
+
+            <span>❤️</span>
+
+            <span>Кардиолог</span>
+
+        </a>
+
+    </nav>
+
+</aside>
+
+
+
+<!-- ===============================
+     MAIN
+================================ -->
+
+<main class="map-page">
+
+
+    <!-- HEADER -->
+
+    <div class="map-head">
+
+        <div>
+
+            <h1>
+                🗺️ Клиникалар картасы
+            </h1>
+
+            <p>
+                Мамандық пен клиника түрін таңдаңыз,
+                картадан қажетті медициналық мекемені табыңыз.
+            </p>
+
+        </div>
+
+
+        <button
+            class="locate-btn"
+            onclick="locateMe()"
+        >
+
+            📍 Менің орным
+
+        </button>
+
+    </div>
+
+
+
+    <!-- ===============================
+         FILTER
+    ================================ -->
+
+    <div class="filter-box">
+
+
+        <!-- SPECIALTY -->
+
+        <div class="filter-row">
+
+            <span class="filter-label">
+                🩺 Мамандық
+            </span>
+
+
+            <div
+                class="filters"
+                id="specialtyFilters"
+            >
+
+
+                <button
+                    class="filter-btn active"
+                    data-specialty="all"
+                >
+                    Барлығы
+                </button>
+
+
+                <button
+                    class="filter-btn"
+                    data-specialty="Стоматология"
+                >
+                    🦷 Стоматология
+                </button>
+
+
+                <button
+                    class="filter-btn"
+                    data-specialty="Терапевт"
+                >
+                    🩺 Терапевт
+                </button>
+
+
+                <button
+                    class="filter-btn"
+                    data-specialty="Невропатолог"
+                >
+                    🧠 Невропатолог
+                </button>
+
+
+                <button
+                    class="filter-btn"
+                    data-specialty="Офтальмолог"
+                >
+                    👁️ Офтальмолог
+                </button>
+
+
+                <button
+                    class="filter-btn"
+                    data-specialty="Травматолог"
+                >
+                    🦴 Травматолог
+                </button>
+
+
+                <button
+                    class="filter-btn"
+                    data-specialty="Гинеколог"
+                >
+                    👩‍⚕️ Гинеколог
+                </button>
+
+
+                <button
+                    class="filter-btn"
+                    data-specialty="Уролог"
+                >
+                    👨‍⚕️ Уролог
+                </button>
+
+
+                <button
+                    class="filter-btn"
+                    data-specialty="Кардиолог"
+                >
+                    ❤️ Кардиолог
+                </button>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- CLINIC TYPE -->
+
+        <div class="filter-row">
+
+            <span class="filter-label">
+
+                🏥 Клиника түрі
+
+            </span>
+
+
+            <div
+                class="filters"
+                id="typeFilters"
+            >
+
+
+                <button
+                    class="filter-btn active"
+                    data-type="all"
+                >
+                    Барлығы
+                </button>
+
+
+                <button
+                    class="filter-btn"
+                    data-type="public"
+                >
+                    🏥 Мемлекеттік
+                </button>
+
+
+                <button
+                    class="filter-btn"
+                    data-type="private"
+                >
+                    🏢 Жекеменшік
+                </button>
+
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- ===============================
+         MAP
+    ================================ -->
+
+    <div class="map-grid">
+
+
+        <div class="map-box">
+
+            <button type="button" id="mapProviderToggle" hidden>2GIS картасы</button>
+            <p id="mapProviderStatus" role="status"></p>
+            <div id="map"></div>
+            <div id="map2gis" hidden></div>
+
+            <div            <div class="note">
+                🗺️ Карта интернет арқылы жүктеледі.
+                Геолокация сіз рұқсат берген жағдайда ғана қолданылады.
+            </div>
+
+        </div>
+
+
+        <!-- ОҢ ЖАҚТАҒЫ КЛИНИКАЛАР -->
+
+        <aside class="clinic-panel">
+
+            <h3 id="listTitle">
+                Барлық клиникалар
+            </h3>
+
+            <div id="clinicList"></div>
+
+        </aside>
+
+    </div>
+
+</main>
+
+
+
+<!-- ===============================
+     LEAFLET
+================================ -->
+
+<script
+    src="/js/vendor/leaflet/leaflet.js">
+</script>
+
+
+
+<script src="/js/mapgl-provider.js"></script>
+<script>
+
+/* =========================================
+   КЛИНИКАЛАР
+========================================= */
+
+
+const mapProvider = createMedCareMapProvider(
+    document.getElementById("map2gis"), document.getElementById("map"),
+    document.getElementById("mapProviderToggle"), document.getElementById("mapProviderStatus")
+);
+const escapeMapText = value => String(value ?? "").replace(/[&<>"']/g,
+    character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+
+let clinics = [];
+
+async function loadClinics() {
+    try {
+        const response = await fetch("/api/public/clinics", {
+            cache: "no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+        }
+
+        const data = await response.json();
+
+        clinics = (data.clinics || []).map(c => ({
+            id: c.id,
+            name: c.name,
+            type: c.type,
+            address: c.address,
+            hasCoordinates: c.latitude != null && c.longitude != null &&
+                Math.abs(Number(c.latitude)) <= 90 && Math.abs(Number(c.longitude)) <= 180,
+            lat: Number(c.latitude),
+            lng: Number(c.longitude),
+            specialty: (c.specialties || [])[0] || "",
+            specialties: c.specialties || [],
+            hours: "Жұмыс уақыты көрсетілмеген"
+        }));
+
+        render();
+        console.log("Clinics loaded:", clinics.length);
+
+    } catch (error) {
+        console.error("Clinic loading error:", error);
+    }
+}
+
+
+
+
+/* =========================================
+   КАРТАНЫ ҚҰРУ
+========================================= */
+
+const map = L.map('map').setView(
+    [51.145, 71.43],
+    12
+);
+
+
+/* OpenStreetMap */
+
+L.tileLayer(
+    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap'
+    }
+).addTo(map);
+
+
+
+/* =========================================
+   АЙНЫМАЛЫЛАР
+========================================= */
+
+let markers = [];
+
+let activeType = 'all';
+
+let activeSpecialty = 'all';
+
+let userMarker = null;
+
+
+
+/* =========================================
+   BOOKING URL
+========================================= */
+
+function bookingUrl(clinic) {
+
+    return 'booking.html?clinicId=' + encodeURIComponent(clinic.id) + '&clinicName='
+        + encodeURIComponent(clinic.name)
+        + '&specialty='
+        + encodeURIComponent(clinic.specialty);
+
+}
+
+
+
+/* =========================================
+   КЛИНИКАЛАРДЫ КӨРСЕТУ
+========================================= */
+
+function render() {
+
+
+    /* Ескі marker-лерді өшіреміз */
+
+    markers.forEach(function(marker) {
+
+        map.removeLayer(marker);
+
+    });
+
+
+    markers = [];
+
+
+
+    /* =====================================
+       ФИЛЬТР
+    ===================================== */
+
+    const filteredClinics = clinics.filter(
+        function(clinic) {
+
+
+            const typeOK =
+
+                activeType === 'all'
+
+                ||
+
+                clinic.type === activeType;
+
+
+
+            const specialtyOK =
+
+                activeSpecialty === 'all'
+
+                ||
+
+                clinic.specialties.includes(activeSpecialty);
+
+
+
+            return typeOK && specialtyOK;
+
+        }
+    );
+
+
+
+    /* =====================================
+       TITLE
+    ===================================== */
+
+    mapProvider.draw(filteredClinics.map(clinic => ({ ...clinic, booking: bookingUrl(clinic) })));
+
+    let typeText;
+
+
+    if (activeType === 'public') {
+
+        typeText = 'Мемлекеттік';
+
+    }
+
+    else if (activeType === 'private') {
+
+        typeText = 'Жекеменшік';
+
+    }
+
+    else {
+
+        typeText = 'Барлық';
+
+    }
+
+
+
+    let specialtyText;
+
+
+    if (activeSpecialty === 'all') {
+
+        specialtyText = 'клиникалар';
+
+    }
+
+    else {
+
+        specialtyText =
+            activeSpecialty + ' клиникалары';
+
+    }
+
+
+
+    document.getElementById(
+        'listTitle'
+    ).textContent =
+
+        typeText + ' ' + specialtyText;
+
+
+
+    /* =====================================
+       CLINIC LIST
+    ===================================== */
+
+    const clinicList =
+        document.getElementById(
+            'clinicList'
+        );
+
+
+    clinicList.innerHTML =
+
+        '<div class="result-count">' +
+
+        'Табылды: ' +
+
+        filteredClinics.length +
+
+        '</div>';
+
+
+
+    /* Егер клиника жоқ болса */
+
+    if (filteredClinics.length === 0) {
+
+        clinicList.innerHTML += `
+
+            <div class="empty">
+
+                🔎 Клиника табылмады.
+
+                <br><br>
+
+                <small>
+                    Басқа мамандық немесе
+                    клиника түрін таңдаңыз.
+                </small>
+
+            </div>
+
+        `;
+
+
+        return;
+
+    }
+
+
+
+    /* =====================================
+       КЛИНИКАЛАР
+    ===================================== */
+
+    filteredClinics.forEach(
+        function(clinic) {
+
+
+            let typeName;
+
+
+            if (clinic.type === 'public') {
+
+                typeName = 'Мемлекеттік';
+
+            }
+
+            else {
+
+                typeName = 'Жекеменшік';
+
+            }
+
+
+
+            /* =============================
+               MAP MARKER
+            ============================= */
+
+            const marker = clinic.hasCoordinates ? L.marker(
+                [
+                    clinic.lat,
+                    clinic.lng
+                ]
+            ) : null;
+
+
+            marker?.addTo(map);
+
+
+
+            /* Popup */
+
+            marker?.bindPopup(`
+
+                <div style="
+                    min-width:190px;
+                    font-family:Arial;
+                ">
+
+                    <b style="
+                        font-size:15px;
+                        color:#173d5b;
+                    ">
+
+                        ${escapeMapText(clinic.name)}
+
+                    </b>
+
+                    <br><br>
+
+                    🏥 ${typeName}
+
+                    <br>
+
+                    📍 ${escapeMapText(clinic.address)}
+
+                    <br>
+
+                    🩺 ${escapeMapText(clinic.specialty)}
+
+                    <br>
+
+                    🕒 ${escapeMapText(clinic.hours)}
+
+                    <br>
+
+                    <a
+                        class="book"
+                        href="${bookingUrl(clinic)}"
+                    >
+
+                        Жазылу
+
+                    </a>
+
+                </div>
+
+            `);
+
+
+            if (marker) markers.push(marker);
+
+
+
+            /* =============================
+               CARD
+            ============================= */
+
+            const card =
+                document.createElement(
+                    'div'
+                );
+
+
+            card.className =
+                'clinic-card';
+
+
+
+            card.innerHTML = `
+
+                <span
+                    class="badge ${clinic.type}"
+                >
+
+                    ${typeName}
+
+                </span>
+
+
+                <h3>
+
+                    ${escapeMapText(clinic.name)}
+
+                </h3>
+
+
+                <p>
+
+                    📍 ${escapeMapText(clinic.address)}
+
+                </p>
+
+
+                <p>
+
+                    🩺 ${escapeMapText(clinic.specialty)}
+
+                </p>
+
+
+                <p>
+
+                    🕒 ${escapeMapText(clinic.hours)}
+
+                </p>
+
+
+                <a
+                    class="book"
+                    href="${bookingUrl(clinic)}"
+                >
+
+                    Жазылу
+
+                </a>
+
+            `;
+
+
+
+            /* Карточканы басқанда
+               карта клиникаға жақындайды */
+
+            card.addEventListener(
+                'click',
+                function(event) {
+
+
+                    if (
+                        !event.target.closest('a') && clinic.hasCoordinates
+                    ) {
+
+                        map.setView(
+
+                            [
+                                clinic.lat,
+                                clinic.lng
+                            ],
+
+                            15
+
+                        );
+
+
+                        marker?.openPopup();
+                        mapProvider.focus(clinic.lat, clinic.lng, 15);
+
+                    }
+
+                }
+            );
+
+
+
+            clinicList.appendChild(
+                card
+            );
+
+        }
+    );
+
+
+
+    /* =====================================
+       КАРТАНЫ MARKER-ЛЕРГЕ БЕЙІМДЕУ
+    ===================================== */
+
+    if (markers.length > 0) {
+
+        const group =
+            L.featureGroup(
+                markers
+            );
+
+
+        map.fitBounds(
+
+            group
+                .getBounds()
+                .pad(0.18)
+
+        );
+
+    }
+
+}
+
+
+
+/* =========================================
+   КЛИНИКА ТҮРІ ФИЛЬТРІ
+========================================= */
+
+document
+    .querySelectorAll(
+        '[data-type]'
+    )
+    .forEach(
+        function(button) {
+
+
+            button.onclick =
+                function() {
+
+
+                    document
+                        .querySelectorAll(
+                            '[data-type]'
+                        )
+                        .forEach(
+                            function(item) {
+
+                                item.classList.remove(
+                                    'active'
+                                );
+
+                            }
+                        );
+
+
+                    button.classList.add(
+                        'active'
+                    );
+
+
+                    activeType =
+                        button.dataset.type;
+
+
+                    render();
+
+                };
+
+        }
+    );
+
+
+
+/* =========================================
+   МАМАНДЫҚ ФИЛЬТРІ
+========================================= */
+
+document
+    .querySelectorAll(
+        '[data-specialty]'
+    )
+    .forEach(
+        function(button) {
+
+
+            button.onclick =
+                function() {
+
+
+                    document
+                        .querySelectorAll(
+                            '[data-specialty]'
+                        )
+                        .forEach(
+                            function(item) {
+
+                                item.classList.remove(
+                                    'active'
+                                );
+
+                            }
+                        );
+
+
+                    button.classList.add(
+                        'active'
+                    );
+
+
+                    activeSpecialty =
+                        button.dataset.specialty;
+
+
+                    render();
+
+                };
+
+        }
+    );
+
+
+
+/* =========================================
+   МЕНІҢ ОРНЫМ
+========================================= */
+
+function locateMe() {
+
+
+    if (!navigator.geolocation) {
+
+        alert(
+            'Браузер геолокацияны қолдамайды.'
+        );
+
+        return;
+
+    }
+
+
+
+    navigator.geolocation
+        .getCurrentPosition(
+
+
+            function(position) {
+
+
+                const lat =
+                    position.coords.latitude;
+
+
+                const lng =
+                    position.coords.longitude;
+
+
+
+                /* Бұрынғы marker болса өшіреміз */
+
+                if (userMarker) {
+
+                    map.removeLayer(
+                        userMarker
+                    );
+
+                }
+
+
+
+                userMarker =
+                    L.circleMarker(
+
+                        [lat, lng],
+
+                        {
+
+                            radius: 9,
+
+                            color: '#087fc9',
+
+                            fillColor: '#20a4eb',
+
+                            fillOpacity: 1,
+
+                            weight: 3
+
+                        }
+
+                    );
+
+
+                userMarker.addTo(map);
+
+
+
+                userMarker.bindPopup(
+
+                    '📍 Сіздің орналасқан жеріңіз'
+
+                );
+
+
+                userMarker.openPopup();
+                mapProvider.focus(lat, lng, 14, true);
+
+
+
+                map.setView(
+
+                    [lat, lng],
+
+                    14
+
+                );
+
+            },
+
+
+            function() {
+
+                alert(
+                    'Орналасқан жерді анықтауға рұқсат берілмеді.'
+                );
+
+            }
+
+        );
+
+}
+
+
+
+/* =========================================
+   АЛҒАШҚЫ ЖҮКТЕЛУ
+========================================= */
+
+loadClinics();
+
+
+</script>
+
+
+</body>
+
+</html>

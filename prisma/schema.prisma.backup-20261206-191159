@@ -1,0 +1,114 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model users {
+  id            Int       @id @default(autoincrement())
+  full_name     String
+  email         String    @unique
+  password_hash String
+  role          String    @default("patient")
+  created_at    String?   @default(dbgenerated("(CURRENT_TIMESTAMP)::text"))
+  doctor        doctors?
+  patient       patients?
+}
+
+model clinics {
+  id          Int                  @id @default(autoincrement())
+  name        String
+  address     String?
+  type        String?
+  phone       String?
+  birth_date   String?
+  city         String?
+  latitude    Float?
+  longitude   Float?
+  doctors     doctors[]
+  specialties clinic_specialties[]
+}
+
+model doctors {
+  id                  Int            @id @default(autoincrement())
+  user_id             Int            @unique
+  clinic_id           Int?
+  specialty           String
+  experience          Int?           @default(0)
+  description         String?
+  schedule_configured Boolean        @default(false)
+  user                users          @relation(fields: [user_id], references: [id])
+  clinic              clinics?       @relation(fields: [clinic_id], references: [id], onDelete: Restrict)
+  appointments        appointments[]
+  reviews             reviews[]
+  slots               work_slots[]
+}
+
+model patients {
+  id           Int            @id @default(autoincrement())
+  user_id      Int            @unique
+  phone        String?
+  birth_date   String?
+  city         String?
+  user         users          @relation(fields: [user_id], references: [id])
+  appointments appointments[]
+  reviews      reviews[]
+}
+
+model appointments {
+  id               Int              @id @default(autoincrement())
+  patient_id       Int
+  doctor_id        Int
+  appointment_date String
+  appointment_time String
+  status           String           @default("pending")
+  note             String?
+  created_at       String?          @default(dbgenerated("(CURRENT_TIMESTAMP)::text"))
+  patient          patients         @relation(fields: [patient_id], references: [id])
+  doctor           doctors          @relation(fields: [doctor_id], references: [id])
+  record           medical_records?
+
+  @@index([doctor_id, appointment_date])
+}
+
+model reviews {
+  id         Int      @id @default(autoincrement())
+  patient_id Int
+  doctor_id  Int
+  rating     Int
+  comment    String?
+  created_at String?  @default(dbgenerated("(CURRENT_TIMESTAMP)::text"))
+  patient    patients @relation(fields: [patient_id], references: [id])
+  doctor     doctors  @relation(fields: [doctor_id], references: [id])
+}
+
+model clinic_specialties {
+  clinic_id Int
+  specialty String
+  clinic    clinics @relation(fields: [clinic_id], references: [id], onDelete: Cascade)
+
+  @@id([clinic_id, specialty])
+}
+
+model work_slots {
+  id        Int     @id @default(autoincrement())
+  doctor_id Int
+  date      String
+  time      String
+  doctor    doctors @relation(fields: [doctor_id], references: [id])
+
+  @@unique([doctor_id, date, time])
+}
+
+model medical_records {
+  appointment_id Int          @id
+  diagnosis      String
+  treatment      String
+  conclusion     String
+  created_at     DateTime     @default(now())
+  updated_at     DateTime     @updatedAt
+  appointment    appointments @relation(fields: [appointment_id], references: [id])
+}

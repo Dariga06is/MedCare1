@@ -1,0 +1,3 @@
+ALTER TABLE "patients"
+ADD COLUMN IF NOT EXISTS "birth_date" TEXT,
+ADD COLUMN IF NOT EXISTS "city" TEXT;

@@ -1,0 +1,968 @@
+
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEDCARE — Клиника</title>
+
+    <link rel="stylesheet"
+          href="/js/vendor/leaflet/leaflet.css">
+
+    <link rel="stylesheet" href="css/medcare-unified.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f8fc;
+            color: #17324d;
+        }
+
+        .sidebar {
+            position: fixed;
+            inset: 0 auto 0 0;
+            width: 260px;
+            background: white;
+            border-right: 1px solid #e3edf4;
+            padding: 25px 18px;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 5px 8px 22px;
+            border-bottom: 1px solid #edf2f6;
+            margin-bottom: 20px;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            background: linear-gradient(135deg, #20a4eb, #087bc4);
+            color: white;
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .logo h2 {
+            margin: 0;
+            color: #17486c;
+        }
+
+        .logo span {
+            font-size: 12px;
+            color: #91a1ad;
+        }
+
+        .menu {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .menu a {
+            padding: 11px 13px;
+            border-radius: 11px;
+            text-decoration: none;
+            color: #536d80;
+            font-size: 14px;
+        }
+
+        .menu a:hover {
+            background: #e8f5ff;
+            color: #0785d1;
+        }
+
+        .menu-title {
+            margin: 22px 10px 8px;
+            color: #9aabb8;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .main {
+            margin-left: 260px;
+            padding: 30px 40px;
+        }
+
+        .breadcrumb {
+            font-size: 14px;
+            color: #71879a;
+            margin-bottom: 10px;
+        }
+
+        .breadcrumb a {
+            color: #1684d5;
+            text-decoration: none;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 34px;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 10px 0 22px;
+        }
+
+        .tag {
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .private {
+            background: #fff0e5;
+            color: #b35b17;
+        }
+
+        .public {
+            background: #e9f6ee;
+            color: #27814b;
+        }
+
+        .spec {
+            background: #eaf6ff;
+            color: #087fc9;
+        }
+
+        .top {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 20px;
+        }
+
+        .hero {
+            min-height: 320px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, #dff4ff, #fff);
+            display: grid;
+            place-items: center;
+            position: relative;
+            border: 1px solid #d9ebf5;
+        }
+
+        .hero .icon {
+            font-size: 100px;
+        }
+
+        .hero-label {
+            position: absolute;
+            left: 25px;
+            bottom: 25px;
+            background: #fffffff2;
+            padding: 15px 20px;
+            border-radius: 14px;
+            box-shadow: 0 7px 25px #0001;
+        }
+
+        .hero-label h2 {
+            margin: 0 0 5px;
+        }
+
+        #clinicMap {
+            height: 320px;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .map-card,
+        .card {
+            background: white;
+            border: 1px solid #e4edf3;
+            border-radius: 20px;
+            padding: 12px;
+            box-shadow: 0 8px 25px #1f486611;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .card {
+            padding: 25px;
+        }
+
+        .card h2 {
+            margin-top: 0;
+        }
+
+        .rating {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            background: #fff8e8;
+            padding: 15px;
+            border-radius: 13px;
+            margin-bottom: 15px;
+        }
+
+        .rating strong {
+            font-size: 26px;
+            color: #e39400;
+        }
+
+        .info {
+            display: flex;
+            gap: 13px;
+            padding: 14px 0;
+            border-bottom: 1px solid #edf2f6;
+        }
+
+        .ico {
+            width: 40px;
+            height: 40px;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            background: #eaf6ff;
+            flex-shrink: 0;
+        }
+
+        .info small {
+            display: block;
+            color: #8a9ba8;
+            margin-bottom: 4px;
+        }
+
+        .book-card {
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .book {
+            display: block;
+            text-align: center;
+            padding: 13px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, #1999e1, #087dc7);
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: 15px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .book:hover {
+            background: #086db2;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            padding: 11px;
+            border: 1px solid #cfe5f4;
+            border-radius: 11px;
+            color: #087dc7;
+            text-decoration: none;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .doctor-title {
+            margin-top: 20px;
+        }
+
+        .doctor-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .doctor {
+            border: 1px solid #e2ebf1;
+            border-radius: 15px;
+            padding: 16px;
+        }
+
+        .avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: #eaf6ff;
+            display: grid;
+            place-items: center;
+            font-size: 25px;
+        }
+
+        .doctor h3 {
+            margin: 10px 0 5px;
+        }
+
+        .muted {
+            font-size: 13px;
+            color: #71879a;
+            line-height: 1.6;
+        }
+
+        .error {
+            max-width: 700px;
+            margin: 80px auto;
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        .loading {
+            padding: 60px 20px;
+            text-align: center;
+            font-size: 18px;
+            color: #71879a;
+        }
+
+        .map-empty {
+            height: 100%;
+            display: grid;
+            place-items: center;
+            text-align: center;
+            padding: 20px;
+            color: #71879a;
+            background: #edf6fc;
+        }
+
+        @media (max-width: 950px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                margin: 0;
+                padding: 20px;
+            }
+
+            .top,
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .doctor-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 27px;
+            }
+
+            .book-card {
+                position: static;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="logo">
+        <div class="logo-icon">✚</div>
+
+        <div>
+            <h2>MedCare</h2>
+            <span>Medical Platform</span>
+        </div>
+    </div>
+
+    <nav class="menu">
+
+        <a href="index.html">🏠 Басты бет</a>
+        <a href="map.html">🗺️ Клиникалар картасы</a>
+
+        <div class="menu-title">МАМАНДЫҚТАР</div>
+
+        <a href="specialties/dentistry.html">
+            🦷 Стоматология
+        </a>
+
+        <a href="specialties/therapist.html">
+            🩺 Терапевт
+        </a>
+
+        <a href="specialties/neurologist.html">
+            🧠 Невропатолог
+        </a>
+
+        <a href="specialties/ophthalmologist.html">
+            👁️ Офтальмолог
+        </a>
+
+        <a href="specialties/traumatologist.html">
+            🦴 Травматолог
+        </a>
+
+        <a href="specialties/gynecologist.html">
+            👩‍⚕️ Гинеколог
+        </a>
+
+        <a href="specialties/urologist.html">
+            👨‍⚕️ Уролог
+        </a>
+
+        <a href="specialties/cardiologist.html">
+            ❤️ Кардиолог
+        </a>
+
+    </nav>
+
+</aside>
+
+<main class="main" id="main">
+
+    <div class="breadcrumb">
+        <a href="index.html">Басты бет</a>
+        /
+        <a id="specBack" href="index.html">Мамандық</a>
+        /
+        <span id="crumb">Клиника</span>
+    </div>
+
+    <h1 id="name">Клиника жүктелуде...</h1>
+
+    <div class="tags">
+        <span id="typeTag" class="tag spec"></span>
+        <span id="specTag" class="tag spec"></span>
+    </div>
+
+    <div class="top">
+
+        <div class="hero">
+
+            <div class="icon" id="heroIcon">🏥</div>
+
+            <div class="hero-label">
+                <h2 id="heroName">MEDCARE</h2>
+                <span>Медициналық орталық</span>
+            </div>
+
+        </div>
+
+        <div class="map-card">
+            <div id="clinicMap"></div>
+        </div>
+
+    </div>
+
+    <div class="content">
+
+        <section class="card">
+
+            <h2>Клиника туралы</h2>
+
+            <div class="rating" id="ratingBox">
+                <strong id="rating"></strong>
+
+                <div>
+                    ★★★★★
+                    <br>
+                    <small>Пациенттердің бағалауы</small>
+                </div>
+            </div>
+
+            <div class="info">
+                <div class="ico">📍</div>
+
+                <div>
+                    <small>Мекенжай</small>
+                    <strong id="address"></strong>
+                </div>
+            </div>
+
+            <div class="info">
+                <div class="ico">📞</div>
+
+                <div>
+                    <small>Телефон</small>
+                    <strong id="phone"></strong>
+                </div>
+            </div>
+
+            <div class="info">
+                <div class="ico">🕐</div>
+
+                <div>
+                    <small>Жұмыс уақыты</small>
+                    <strong id="hours"></strong>
+                </div>
+            </div>
+
+            <div class="info">
+                <div class="ico">🩺</div>
+
+                <div>
+                    <small>Мамандықтар</small>
+                    <strong id="specialty"></strong>
+                </div>
+            </div>
+
+        </section>
+
+        <aside class="card book-card">
+
+            <h2>Қабылдауға жазылу</h2>
+
+            <p>
+                Осы клиникада қажетті маманға
+                қабылдау уақытын таңдаңыз.
+            </p>
+
+            <a id="book" class="book" href="#">
+                📅 Қабылдауға жазылу
+            </a>
+
+            <a id="back" class="back" href="index.html">
+                ← Клиникаларға қайту
+            </a>
+
+        </aside>
+
+    </div>
+
+    <section class="card doctor-title">
+
+        <h2>👨‍⚕️ Осы клиникадағы дәрігерлер</h2>
+
+        <div id="doctors" class="doctor-grid">
+            <p class="muted">Дәрігерлер туралы ақпарат жүктелуде...</p>
+        </div>
+
+    </section>
+
+</main>
+
+<script src="/js/vendor/leaflet/leaflet.js"></script>
+
+<script>
+    // =========================================
+    // 1. МАМАНДЫҚТАР
+    // =========================================
+
+    const specialtyConfig = {
+        "Стоматология": {
+            file: "dentistry.html",
+            icon: "🦷"
+        },
+
+        "Терапия": {
+            file: "therapist.html",
+            icon: "🩺"
+        },
+
+        "Терапевт": {
+            file: "therapist.html",
+            icon: "🩺"
+        },
+
+        "Неврология": {
+            file: "neurologist.html",
+            icon: "🧠"
+        },
+
+        "Невропатолог": {
+            file: "neurologist.html",
+            icon: "🧠"
+        },
+
+        "Офтальмология": {
+            file: "ophthalmologist.html",
+            icon: "👁️"
+        },
+
+        "Офтальмолог": {
+            file: "ophthalmologist.html",
+            icon: "👁️"
+        },
+
+        "Травматология": {
+            file: "traumatologist.html",
+            icon: "🦴"
+        },
+
+        "Травматолог": {
+            file: "traumatologist.html",
+            icon: "🦴"
+        },
+
+        "Гинекология": {
+            file: "gynecologist.html",
+            icon: "👩‍⚕️"
+        },
+
+        "Гинеколог": {
+            file: "gynecologist.html",
+            icon: "👩‍⚕️"
+        },
+
+        "Урология": {
+            file: "urologist.html",
+            icon: "👨‍⚕️"
+        },
+
+        "Уролог": {
+            file: "urologist.html",
+            icon: "👨‍⚕️"
+        },
+
+        "Кардиология": {
+            file: "cardiologist.html",
+            icon: "❤️"
+        },
+
+        "Кардиолог": {
+            file: "cardiologist.html",
+            icon: "❤️"
+        }
+    };
+
+    // =========================================
+    // 2. КӨМЕКШІ ФУНКЦИЯЛАР
+    // =========================================
+
+    const params = new URLSearchParams(window.location.search);
+    const clinicId = params.get("id");
+
+    function setText(id, value) {
+        const element = document.getElementById(id);
+
+        if (element) {
+            element.textContent =
+                value === null ||
+                value === undefined ||
+                value === ""
+                    ? "Көрсетілмеген"
+                    : String(value);
+        }
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(
+            /[&<>"']/g,
+            char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            }[char])
+        );
+    }
+
+    function normalizeType(type) {
+        const value = String(type || "")
+            .trim()
+            .toLowerCase();
+
+        if (
+            value === "private" ||
+            value === "жекеменшік"
+        ) {
+            return "private";
+        }
+
+        if (
+            value === "public" ||
+            value === "state" ||
+            value === "government" ||
+            value === "мемлекеттік"
+        ) {
+            return "public";
+        }
+
+        return "unknown";
+    }
+
+    function parseSpecialties(value) {
+        if (Array.isArray(value)) {
+            return value.map(String).map(s => s.trim()).filter(Boolean);
+        }
+
+        return String(value || "")
+            .split(",")
+            .map(s => s.trim())
+            .filter(Boolean);
+    }
+
+    function showError(message) {
+        const main = document.getElementById("main");
+
+        main.innerHTML = `
+            <div class="error">
+                <h2>🏥 Клиника табылмады</h2>
+                <p>${escapeHTML(message)}</p>
+                <a class="book" href="index.html">
+                    Басты бетке қайту
+                </a>
+            </div>
+        `;
+    }
+
+    // =========================================
+    // 3. КАРТА
+    // =========================================
+
+    function showClinicMap(clinic) {
+        const lat = Number(clinic.latitude ?? clinic.lat);
+        const lng = Number(clinic.longitude ?? clinic.lng);
+
+        const hasCoordinates =
+            (clinic.latitude ?? clinic.lat) !== null &&
+            (clinic.latitude ?? clinic.lat) !== undefined &&
+            (clinic.longitude ?? clinic.lng) !== null &&
+            (clinic.longitude ?? clinic.lng) !== undefined &&
+            Number.isFinite(lat) &&
+            Number.isFinite(lng) &&
+            Math.abs(lat) <= 90 &&
+            Math.abs(lng) <= 180;
+
+        const mapElement = document.getElementById("clinicMap");
+
+        if (!hasCoordinates || typeof L === "undefined") {
+            mapElement.innerHTML = `
+                <div class="map-empty">
+                    📍 Клиниканың картадағы орны
+                    әзірге көрсетілмеген
+                </div>
+            `;
+            return;
+        }
+
+        const map = L.map("clinicMap").setView([lat, lng], 15);
+
+        L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+                maxZoom: 19,
+                attribution: "© OpenStreetMap"
+            }
+        ).addTo(map);
+
+        L.marker([lat, lng])
+            .addTo(map)
+            .bindPopup(
+                "<b>" + escapeHTML(clinic.name) + "</b>"
+            )
+            .openPopup();
+
+        setTimeout(() => map.invalidateSize(), 100);
+    }
+
+    // =========================================
+    // 4. КЛИНИКА АҚПАРАТЫ
+    // =========================================
+
+    function renderClinic(clinic) {
+        const specialties = parseSpecialties(clinic.specialties);
+
+        const requestedSpecialty =
+            params.get("specialty") || "";
+
+        const specialty =
+            specialties.find(s =>
+                s.toLowerCase() === requestedSpecialty.toLowerCase()
+            ) ||
+            specialties[0] ||
+            "Мамандық көрсетілмеген";
+
+        const config = specialtyConfig[specialty] || {
+            file: "dentistry.html",
+            icon: "🏥"
+        };
+
+        const backPage = "specialties/" + config.file;
+
+        const clinicType = normalizeType(clinic.type);
+
+        document.title = "MEDCARE — " + clinic.name;
+
+        setText("name", clinic.name);
+        setText("crumb", clinic.name);
+        setText("heroName", clinic.name);
+        setText("heroIcon", config.icon);
+        setText("specTag", specialty);
+        setText("specialty", specialties.join(", "));
+
+        setText("address", clinic.address);
+        setText("phone", clinic.phone);
+
+        setText(
+            "hours",
+            clinic.hours || "Нақтылауды қажет етеді"
+        );
+
+        // Рейтинг тек API-де бар болса көрсетіледі
+        const ratingBox = document.getElementById("ratingBox");
+
+        if (
+            clinic.rating !== null &&
+            clinic.rating !== undefined &&
+            clinic.rating !== ""
+        ) {
+            setText("rating", clinic.rating);
+            ratingBox.style.display = "flex";
+        } else {
+            ratingBox.style.display = "none";
+        }
+
+        const typeTag = document.getElementById("typeTag");
+
+        if (clinicType === "private") {
+            typeTag.textContent = "Жекеменшік клиника";
+            typeTag.className = "tag private";
+        } else if (clinicType === "public") {
+            typeTag.textContent = "Мемлекеттік клиника";
+            typeTag.className = "tag public";
+        } else {
+            typeTag.textContent = "Клиника";
+            typeTag.className = "tag spec";
+        }
+
+        const specBack = document.getElementById("specBack");
+
+        specBack.textContent = specialty;
+        specBack.href = backPage;
+
+        document.getElementById("back").href = backPage;
+
+        // Қабылдауға жазылу
+        const bookingParams = new URLSearchParams({
+            specialty: specialty,
+            clinicName: clinic.name
+        });
+
+        document.getElementById("book").href =
+            "booking.html?" + bookingParams.toString();
+
+        // Карта
+        showClinicMap(clinic);
+
+        // Дәрігерлер
+        loadClinicDoctors(clinic);
+    }
+
+    // =========================================
+    // 5. ДӘРІГЕРЛЕР БӨЛІМІ
+    // =========================================
+
+    async function loadClinicDoctors(clinic) {
+        const container = document.getElementById("doctors");
+        try {
+            const response = await fetch("/api/doctors");
+            if (!response.ok) throw new Error("Сервер қатесі");
+            const data = await response.json();
+            const doctors = (data.doctors || data).filter(item => item.clinic_id === clinic.id);
+            container.replaceChildren();
+            if (!doctors.length) container.textContent = "Бұл клиникада дәрігерлер тіркелмеген.";
+            for (const item of doctors) {
+                const row = document.createElement("div");
+                row.className = "doctor";
+                const name = document.createElement("h3");
+                name.textContent = item.full_name;
+                const link = document.createElement("a");
+                link.textContent = "Жазылу";
+                link.href = "booking.html?" + new URLSearchParams({ clinicId: clinic.id, doctorId: item.id });
+                row.append(name, document.createTextNode(item.specialty + " · "), link);
+                container.append(row);
+            }
+        } catch {
+            container.textContent = "Дәрігерлер тізімін жүктеу мүмкін болмады.";
+        }
+    }
+
+    // =========================================
+    // 6. API-ДЕН КЛИНИКАНЫ ЖҮКТЕУ
+    // =========================================
+
+    async function loadClinic() {
+        try {
+            const response = await fetch(
+                "/api/public/clinics",
+                {
+                    cache: "no-store"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(
+                    "API қатесі: " + response.status
+                );
+            }
+
+            const data = await response.json();
+
+            const clinics = Array.isArray(data.clinics)
+                ? data.clinics
+                : Array.isArray(data)
+                    ? data
+                    : [];
+
+            if (!clinicId) {
+                const type = new URLSearchParams(location.search).get("type");
+                const list = clinics.filter(item => !type || item.type === type);
+                document.getElementById("main").innerHTML = `
+                    <h1>Клиникалар</h1>
+                    <p><a href="map.html">Картадан көру</a></p>
+                    <div id="clinicDirectory"></div>`;
+                const directory = document.getElementById("clinicDirectory");
+                for (const item of list) {
+                    const row = document.createElement("p");
+                    const link = document.createElement("a");
+                    link.href = "clinic.html?id=" + encodeURIComponent(item.id);
+                    link.textContent = item.name;
+                    row.append(link, document.createTextNode(" · " + (item.address || "")));
+                    directory.append(row);
+                }
+                if (!list.length) directory.textContent = "Клиникалар табылмады.";
+                return;
+            }
+            const clinic = clinics.find(
+                item => String(item.id) === String(clinicId)
+            );
+
+            if (!clinic) {
+                showError(
+                    "Бұл клиника деректер базасында табылмады."
+                );
+                return;
+            }
+
+            renderClinic(clinic);
+
+        } catch (error) {
+            console.error("MEDCARE Clinic Error:", error);
+
+            showError(
+                "Серверден клиника ақпаратын алу мүмкін болмады."
+            );
+        }
+    }
+
+    // =========================================
+    // 7. БЕТТІ ІСКЕ ҚОСУ
+    // =========================================
+
+    loadClinic();
+
+</script>
+
+</body>
+</html>

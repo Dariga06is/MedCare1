@@ -1,0 +1,51 @@
+$kind: http-request
+name: http://localhost:3000/api/lab/clinics
+description: ""
+url: http://localhost:3000/api/lab/clinics
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \  \"name\": \"Postman Test Clinic\",\r
+
+    \  \"address\": \"Astana, Test 25\",\r
+
+    \  \"type\": \"private\",\r
+
+    \  \"phone\": \"+77001234567\",\r
+
+    \  \"latitude\": 51.13,\r
+
+    \  \"longitude\": 71.43\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "pm.test(\"POST status is 201\", function () {\r
+
+      \    pm.response.to.have.status(201);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Clinic name is correct\", function () {\r
+
+      \    const data = pm.response.json();\r
+
+      \    pm.expect(data.name).to.eql(\"Postman Test Clinic\");\r
+
+      });\r
+
+      \r
+
+      pm.test(\"New clinic has an ID\", function () {\r
+
+      \    const data = pm.response.json();\r
+
+      \    pm.expect(data.id).to.be.a(\"number\");\r
+
+      });"
+    language: text/javascript
+order: 1000

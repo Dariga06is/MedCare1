@@ -1,0 +1,90 @@
+import 'reflect-metadata';
+import { Body, Controller, Delete, Get, Inject, Module, Param, Post, Put, Query, Req, Res } from '@nestjs/common';
+import { ApiBearerAuth, ApiBody, ApiProduces, ApiTags } from '@nestjs/swagger';
+import PDFDocument from 'pdfkit';
+import { fileURLToPath } from 'node:url';
+import { identify, MedicalService, positiveId } from './medical.js';
+
+const font = fileURLToPath(new URL('../assets/DejaVuSans.ttf', import.meta.url));
+
+class MedicalController {
+  constructor(service) { this.service = service; }
+
+  availability(id, date) { return this.service.slots(positiveId(id), date); }
+
+  async schedule(req) {
+    const { doctorId } = await identify(req, ['doctor']);
+    return this.service.slots(doctorId, undefined, true);
+  }
+
+  async addSlot(req, body) {
+    const { doctorId } = await identify(req, ['doctor']);
+    return this.service.addSlot(doctorId, body);
+  }
+
+  async deleteSlot(req, id) {
+    const { doctorId } = await identify(req, ['doctor']);
+    return this.service.deleteSlot(doctorId, positiveId(id));
+  }
+
+  async saveRecord(req, id, body) {
+    const { doctorId } = await identify(req, ['doctor']);
+    return this.service.saveRecord(doctorId, positiveId(id), body);
+  }
+
+  async records(req) {
+    return this.service.records(await identify(req, ['patient', 'doctor']));
+  }
+
+  async pdf(req, id, res) {
+    const [record] = await this.service.records(await identify(req, ['patient', 'doctor']), positiveId(id));
+    const appointment = record.appointment;
+    const document = new PDFDocument({ size: 'A4', margin: 52 });
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `attachment; filename="medcare-${record.appointment_id}.pdf"`,
+    });
+    document.pipe(res);
+    document.font(font).fontSize(21).fillColor('#14558d').text('MedCare\nМедициналық қорытынды');
+    document.moveDown().fontSize(11).fillColor('#1f2937');
+    document.text(`Қабылдау №${appointment.id} · ${appointment.appointment_date} ${appointment.appointment_time}`);
+    document.text(`Пациент: ${appointment.patient.user.full_name}`);
+    document.text(`Дәрігер: ${appointment.doctor.user.full_name} (${appointment.doctor.specialty})`);
+    for (const [label, content] of [
+      ['Диагноз', record.diagnosis], ['Емдеу жоспары', record.treatment], ['Қорытынды', record.conclusion],
+    ]) {
+      document.moveDown().fontSize(13).fillColor('#14558d').text(label);
+      document.fontSize(11).fillColor('#1f2937').text(content);
+    }
+    document.end();
+  }
+}
+
+Controller('api')(MedicalController);
+ApiTags('Қабылдау және медициналық карта')(MedicalController);
+Inject(MedicalService)(MedicalController, undefined, 0);
+const controller = MedicalController.prototype;
+
+function route(name, method, args, { secured = true, body, pdf = false } = {}) {
+  const descriptor = Object.getOwnPropertyDescriptor(controller, name);
+  Reflect.defineMetadata('design:paramtypes', args.map(() => Object), controller, name);
+  args.forEach((decorator, index) => decorator(controller, name, index));
+  method(controller, name, descriptor);
+  if (secured) ApiBearerAuth()(controller, name, descriptor);
+  if (body) ApiBody({ schema: {
+    type: 'object', required: body, properties: Object.fromEntries(body.map(key => [key, { type: 'string' }])),
+  } })(controller, name, descriptor);
+  if (pdf) ApiProduces('application/pdf')(controller, name, descriptor);
+}
+
+route('availability', Get('doctors/:id/slots'), [Param('id'), Query('date')], { secured: false });
+route('schedule', Get('doctor/schedule'), [Req()]);
+route('addSlot', Post('doctor/schedule'), [Req(), Body()], { body: ['date', 'time'] });
+route('deleteSlot', Delete('doctor/schedule/:id'), [Req(), Param('id')]);
+route('saveRecord', Put('doctor/appointments/:id/record'), [Req(), Param('id'), Body()],
+  { body: ['diagnosis', 'treatment', 'conclusion'] });
+route('records', Get('medical-records'), [Req()]);
+route('pdf', Get('medical-records/:id/pdf'), [Req(), Param('id'), Res()], { pdf: true });
+
+export class AppModule {}
+Module({ controllers: [MedicalController], providers: [MedicalService] })(AppModule);

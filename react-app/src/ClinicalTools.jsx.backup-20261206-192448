@@ -1,0 +1,148 @@
+import { useEffect, useState } from 'react';
+import './ClinicalTools.css';
+
+export function Schedule({ request }) {
+  const [schedule, setSchedule] = useState(null);
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    request('/api/doctor/schedule', { signal: controller.signal })
+      .then(setSchedule)
+      .catch(error => { if (!controller.signal.aborted) setMessage(error.message); });
+    return () => controller.abort();
+  }, [request]);
+
+  async function update(path, options) {
+    setBusy(true);
+    setMessage('');
+    try {
+      await request(path, options);
+      setSchedule(await request('/api/doctor/schedule'));
+      setMessage('Кесте жаңартылды.');
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function add(event) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    update('/api/doctor/schedule', { method: 'POST', body: JSON.stringify(Object.fromEntries(fields)) });
+  }
+
+  return (
+    <section className="clinical-tools">
+      <h1>Менің кестем</h1>
+      <form onSubmit={add} className="clinical-tools__form">
+        <label>Күні<input type="date" name="date" required /></label>
+        <label>Уақыты (Астана)<input type="time" name="time" required /></label>
+        <button disabled={busy}>Слот қосу</button>
+      </form>
+      {message && <p role="status">{message}</p>}
+      {!schedule && !message && <p>Кесте жүктелуде…</p>}
+      {schedule?.slots.length === 0 && <p>Кестеде слоттар жоқ.</p>}
+      <ul>
+        {schedule?.slots.map(slot => (
+          <li key={slot.id}>
+            <span>{slot.date} · {slot.time} · {slot.booked ? 'Брондалған' : slot.past ? 'Өткен' : 'Бос'}</span>
+            <button type="button" disabled={slot.booked || busy}
+              onClick={() => update('/api/doctor/schedule/' + slot.id, { method: 'DELETE' })}>
+              Жою
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function RecordEditor({ appointmentId, request }) {
+  const [open, setOpen] = useState(false);
+  const [record, setRecord] = useState(undefined);
+  const [message, setMessage] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  async function edit() {
+    setOpen(true);
+    setMessage('');
+    try {
+      const rows = await request('/api/medical-records');
+      setRecord(rows.find(row => row.appointment_id === appointmentId) ?? null);
+    } catch (error) {
+      setMessage(error.message);
+    }
+  }
+
+  async function save(event) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    setSaving(true);
+    try {
+      await request(`/api/doctor/appointments/${appointmentId}/record`, {
+        method: 'PUT', body: JSON.stringify(Object.fromEntries(fields)),
+      });
+      setMessage('Медициналық қорытынды сақталды.');
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (!open) return <button type="button" onClick={edit}>Қорытындыны ашу</button>;
+  return (
+    <div className="clinical-tools">
+      <button type="button" onClick={() => { setOpen(false); setRecord(undefined); }}>Жабу</button>
+      {record === undefined && !message && <p>Жүктелуде…</p>}
+      {record !== undefined && (
+        <form onSubmit={save} className="clinical-tools__form">
+          <h2>Медициналық карта</h2>
+
+<label>Пациенттің шағымдары
+  <textarea name="complaints"
+    defaultValue={record?.complaints}
+    maxLength={5000} rows={3} />
+</label>
+
+<label>Тексеру нәтижелері
+  <textarea name="examination"
+    defaultValue={record?.examination}
+    maxLength={5000} rows={3} />
+</label>
+
+<label>Диагноз
+  <textarea name="diagnosis"
+    defaultValue={record?.diagnosis}
+    required maxLength={5000} rows={3} />
+</label>
+
+<label>АХЖ-10 (МКБ-10) коды
+  <input name="icd_code"
+    defaultValue={record?.icd_code}
+    placeholder="Мысалы: K04.0"
+    maxLength={30} />
+</label>
+
+<label>Дәрігердің ұсыныстары
+  <textarea name="recommendations"
+    defaultValue={record?.recommendations}
+    maxLength={5000} rows={3} />
+</label>
+
+<label>Қайта қабылдау күні
+  <input type="date" name="follow_up_date"
+    defaultValue={record?.follow_up_date} />
+</label>
+          <label>Емдеу жоспары<textarea name="treatment" defaultValue={record?.treatment} required maxLength={5000} /></label>
+          <label>Қорытынды<textarea name="conclusion" defaultValue={record?.conclusion} required maxLength={5000} /></label>
+          <button disabled={saving}>Сақтау</button>
+        </form>
+      )}
+      {message && <p role="status">{message}</p>}
+    </div>
+  );
+}

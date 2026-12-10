@@ -1,0 +1,15 @@
+.clinical-tools {
+  background: white;
+  border: 1px solid #dbe6f2;
+  border-radius: 16px;
+  color: #173d5b;
+  padding: 16px;
+}
+.clinical-tools__form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 12px 0; }
+.clinical-tools label { display: grid; gap: 5px; }
+.clinical-tools :is(input, textarea) { padding: 8px; border: 1px solid #b6c9dc; border-radius: 8px; font: inherit; }
+.clinical-tools textarea { min-width: 180px; min-height: 72px; }
+.clinical-tools button { padding: 8px 14px; border: 0; border-radius: 8px; background: #14558d; color: white; cursor: pointer; }
+.clinical-tools button:disabled { opacity: .55; cursor: default; }
+.clinical-tools ul { list-style: none; padding: 0; }
+.clinical-tools li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #dbe6f2; }

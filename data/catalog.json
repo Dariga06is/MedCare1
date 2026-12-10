@@ -1,0 +1,49 @@
+[
+  {
+    "name": "Dental Astana",
+    "address": "Кургалжинское шоссе 27/2",
+    "type": "private",
+    "phone": "+77779836701",
+    "latitude": 51.145,
+    "longitude": 71.45,
+    "specialties": [
+      "Стоматология"
+    ]
+  },
+  {
+    "name": "Kardi Astana",
+    "address": "Әнет Баба 10",
+    "type": "public",
+    "phone": "+77779836701",
+    "latitude": 51.128,
+    "longitude": 71.43,
+    "specialties": [
+      "Кардиология"
+    ]
+  },
+  {
+    "name": "Ұлттық ғылыми кардиохирургия Е",
+    "address": "Астана, Тұран даңғылы, 38",
+    "type": "public",
+    "phone": "+7 7172 70 31 03",
+    "latitude": 27.118,
+    "longitude": 54.403,
+    "specialties": [
+      "Кардиология",
+      "Хирургия"
+    ]
+  },
+  {
+    "name": "MEDCARE Test Clinic",
+    "address": "Астана, Тест көшесі, 10",
+    "type": "private",
+    "phone": "+7 700 000 00 00",
+    "latitude": 51.128,
+    "longitude": 71.43,
+    "specialties": [
+      "Кардиология",
+      "Неврология",
+      "Терапия"
+    ]
+  }
+]

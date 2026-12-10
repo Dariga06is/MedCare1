@@ -1,0 +1,1114 @@
+
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Қабылдауға жазылу — MEDCARE</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1677c8;
+            --primary-dark: #0e65ad;
+            --background: #f4f8fc;
+            --text: #26364a;
+            --muted: #718096;
+            --border: #e6edf5;
+            --white: #fff;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 240px;
+            padding: 28px 18px;
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary);
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 38px;
+        }
+
+        .logo-icon {
+            display: grid;
+            place-items: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            color: white;
+            background: var(--primary);
+            font-size: 23px;
+        }
+
+        .nav-label {
+            margin: 0 0 12px 12px;
+            color: #9aa8b8;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .nav a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: #52647a;
+            padding: 13px 14px;
+            border-radius: 10px;
+            margin-bottom: 7px;
+            font-size: 14px;
+            transition: .2s;
+        }
+
+        .nav a:hover,
+        .nav a.active {
+            background: #eaf5ff;
+            color: var(--primary);
+        }
+
+        main {
+            flex: 1;
+            padding: 36px;
+            min-width: 0;
+        }
+
+        .page-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .eyebrow {
+            color: var(--primary);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            margin-bottom: 9px;
+        }
+
+        .page-heading h1 {
+            margin: 0 0 8px;
+            font-size: 30px;
+        }
+
+        .page-heading p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .heading-icon {
+            display: grid;
+            place-items: center;
+            width: 62px;
+            height: 62px;
+            flex-shrink: 0;
+            color: var(--primary);
+            background: #e5f3ff;
+            border-radius: 18px;
+            font-size: 29px;
+        }
+
+        .card {
+            max-width: 900px;
+            background: var(--white);
+            border: 1px solid #edf1f6;
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 6px 25px rgba(32, 73, 110, 0.06);
+        }
+
+        .card-heading {
+            margin-bottom: 24px;
+        }
+
+        .card-heading h2 {
+            margin: 0 0 7px;
+            font-size: 20px;
+        }
+
+        .card-heading p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .step-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 8px 0 17px;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .step-number {
+            display: grid;
+            place-items: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 9px;
+            background: #eaf5ff;
+            color: var(--primary);
+            font-size: 13px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid #dce5ef;
+            border-radius: 10px;
+            background: #fff;
+            color: var(--text);
+            font: inherit;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(22, 119, 200, 0.1);
+        }
+
+        input:disabled,
+        select:disabled,
+        textarea:disabled {
+            background: #f3f6f9;
+            color: #8997a8;
+            cursor: not-allowed;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .helper {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .section-divider {
+            height: 1px;
+            margin: 27px 0;
+            background: #edf1f6;
+            grid-column: 1 / -1;
+        }
+
+        .clinic-info {
+            display: none;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 15px;
+            margin-top: 4px;
+            background: #f0f8ff;
+            border: 1px solid #dceeff;
+            border-radius: 12px;
+        }
+
+        .clinic-info.visible {
+            display: flex;
+        }
+
+        .clinic-symbol {
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            border-radius: 11px;
+            background: white;
+            color: var(--primary);
+            font-size: 20px;
+        }
+
+        .clinic-info strong {
+            display: block;
+            margin: 2px 0 5px;
+            font-size: 14px;
+        }
+
+        .clinic-info p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .notice {
+            display: none;
+            padding: 13px 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .notice.error {
+            display: block;
+            color: #a3212d;
+            background: #fff0f0;
+        }
+
+        .notice.success {
+            display: block;
+            color: #176b3a;
+            background: #eaf9ef;
+        }
+
+        .button {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            margin-top: 25px;
+            padding: 15px;
+            border: none;
+            border-radius: 11px;
+            background: var(--primary);
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background .2s;
+        }
+
+        .button:hover {
+            background: var(--primary-dark);
+        }
+
+        .button:disabled {
+            opacity: .65;
+            cursor: wait;
+        }
+
+        .footer-note {
+            max-width: 900px;
+            margin-top: 18px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 760px) {
+            .layout {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 18px;
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .logo {
+                margin-bottom: 18px;
+            }
+
+            .nav {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+
+            .nav a {
+                padding: 10px;
+                margin: 0;
+                font-size: 13px;
+            }
+
+            main {
+                padding: 22px 15px;
+            }
+
+            .page-heading h1 {
+                font-size: 25px;
+            }
+
+            .heading-icon {
+                width: 48px;
+                height: 48px;
+                border-radius: 14px;
+                font-size: 23px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .field.full,
+            .section-divider {
+                grid-column: auto;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .heading-icon {
+                display: none;
+            }
+
+            .nav a {
+                font-size: 12px;
+                padding: 9px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <div class="logo">
+            <span class="logo-icon">✚</span>
+            <span>MEDCARE</span>
+        </div>
+
+        <div class="nav-label">НЕГІЗГІ МӘЗІР</div>
+
+        <nav class="nav">
+            <a href="index.html">⌂ Басты бет</a>
+            <a href="doctors.html">⚕ Дәрігерлер</a>
+            <a href="appointment.html" class="active">▣ Қабылдауға жазылу</a>
+            <a href="appointments.html">▤ Менің жазбаларым</a>
+            <a href="medicines.html">♧ Менің дәрілерім</a>
+            <a href="health.html">♡ Денсаулығым</a>
+        </nav>
+    </aside>
+
+    <main>
+        <div class="page-heading">
+            <div>
+                <div class="eyebrow">MEDCARE / ОНЛАЙН ҚЫЗМЕТ</div>
+                <h1>Қабылдауға жазылу</h1>
+                <p>Клиниканы таңдап, сол жерде жұмыс істейтін дәрігерге жазылыңыз.</p>
+            </div>
+
+            <div class="heading-icon" aria-hidden="true">▣</div>
+        </div>
+
+        <section class="card">
+            <div class="card-heading">
+                <h2>Қабылдау туралы мәліметтер</h2>
+                <p>Жұлдызшамен (*) белгіленген өрістерді толтырыңыз.</p>
+            </div>
+
+            <div id="notice" class="notice" role="status" aria-live="polite"></div>
+
+            <form id="bookingForm">
+                <div class="form-grid">
+                    <div class="field full">
+                        <div class="step-title">
+                            <span class="step-number">1</span>
+                            Клиниканы таңдаңыз
+                        </div>
+
+                        <label for="clinicId">Клиника *</label>
+                        <select id="clinicId" required>
+                            <option value="">Клиникалар жүктелуде...</option>
+                        </select>
+
+                        <span class="helper" id="clinicHelp">
+                            Алдымен қабылданғыңыз келетін клиниканы таңдаңыз.
+                        </span>
+
+                        <div class="clinic-info" id="clinicInfo">
+                            <div class="clinic-symbol">✚</div>
+                            <div>
+                                <strong id="clinicName"></strong>
+                                <p id="clinicDetails"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="field full">
+                        <div class="step-title">
+                            <span class="step-number">2</span>
+                            Дәрігерді таңдаңыз
+                        </div>
+
+                        <label for="doctorId">Дәрігер *</label>
+                        <select id="doctorId" required disabled>
+                            <option value="">Алдымен клиниканы таңдаңыз</option>
+                        </select>
+
+                        <span class="helper" id="doctorHelp">
+                            Таңдалған клиникадағы дәрігерлер осында көрсетіледі.
+                        </span>
+                    </div>
+
+                    <div class="section-divider"></div>
+
+                    <div class="field full">
+                        <div class="step-title">
+                            <span class="step-number">3</span>
+                            Қабылдау уақытын таңдаңыз
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="appointmentDate">Қабылдау күні *</label>
+                        <input type="date" id="appointmentDate" required>
+                    </div>
+
+                    <div class="field">
+                        <label for="appointmentTime">Қабылдау уақыты *</label>
+                        <input type="time" id="appointmentTime" required>
+                        <select id="slotTime" aria-label="Бос уақыт слоттары" hidden disabled></select>
+                        <small id="slotMessage" role="status"></small>
+                    </div>
+
+                    <div class="section-divider"></div>
+
+                    <div class="field full">
+                        <div class="step-title">
+                            <span class="step-number">4</span>
+                            Байланыс деректері
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="fullName">Аты-жөніңіз *</label>
+                        <input
+                            type="text"
+                            id="fullName"
+                            placeholder="Аты-жөніңізді енгізіңіз"
+                            autocomplete="name"
+                            required
+                        >
+                    </div>
+
+                    <div class="field">
+                        <label for="phone">Телефон нөмірі *</label>
+                        <input
+                            type="tel"
+                            id="phone"
+                            placeholder="+7 700 000 00 00"
+                            autocomplete="tel"
+                            required
+                        >
+                    </div>
+
+                    <div class="field full">
+                        <label for="email">Электрондық пошта</label>
+                        <input
+                            type="email"
+                            id="email"
+                            placeholder="example@mail.com"
+                            autocomplete="email"
+                        >
+                    </div>
+
+                    <div class="field full">
+                        <label for="comment">Қосымша ақпарат</label>
+                        <textarea
+                            id="comment"
+                            placeholder="Дәрігерге айтқыңыз келетін ақпарат (міндетті емес)"
+                        ></textarea>
+                        <span class="helper">
+                            Мұнда құпия немесе аса сезімтал медициналық мәліметтерді жазбаңыз.
+                        </span>
+                    </div>
+                </div>
+
+                <button type="submit" class="button" id="submitButton">
+                    Қабылдауға жазылу <span>→</span>
+                </button>
+            </form>
+        </section>
+
+        <p class="footer-note">
+            Жазба серверде сәтті сақталғаннан кейін нәтиже көрсетіледі.
+            Қолжетімді уақытты сервер растауы қажет.
+        </p>
+    </main>
+</div>
+
+<script>
+function getPatientAuthToken() {
+    const keys = ["patientToken", "medcare_patient_token", "token"];
+
+    for (const key of keys) {
+        const value = localStorage.getItem(key);
+        if (value) return value;
+    }
+
+    const prefix = "medcare_patient_token=";
+    const cookie = document.cookie
+        .split(";")
+        .map(part => part.trim())
+        .find(part => part.startsWith(prefix));
+
+    if (cookie) {
+        const value = cookie.slice(prefix.length);
+        try {
+            return decodeURIComponent(value);
+        } catch {
+            return value;
+        }
+    }
+
+    return null;
+}
+
+    const API_URL = "/api";
+    const token =
+    getPatientAuthToken();
+
+
+
+    const clinicSelect = document.getElementById("clinicId");
+    const doctorSelect = document.getElementById("doctorId");
+    const form = document.getElementById("bookingForm");
+    const notice = document.getElementById("notice");
+    const submitButton = document.getElementById("submitButton");
+
+    const clinicHelp = document.getElementById("clinicHelp");
+    const doctorHelp = document.getElementById("doctorHelp");
+    const clinicInfo = document.getElementById("clinicInfo");
+    const clinicName = document.getElementById("clinicName");
+    const clinicDetails = document.getElementById("clinicDetails");
+
+    const dateInput = document.getElementById("appointmentDate");
+    const timeInput = document.getElementById("appointmentTime");
+
+    let allClinics = [];
+    let allDoctors = [];
+
+    function getLocalToday() {
+        const date = new Date();
+
+        return [
+            date.getFullYear(),
+            String(date.getMonth() + 1).padStart(2, "0"),
+            String(date.getDate()).padStart(2, "0")
+        ].join("-");
+    }
+
+    dateInput.min = getLocalToday();
+
+    function showNotice(message, type = "error") {
+        notice.textContent = message;
+        notice.className = `notice ${type}`;
+        notice.scrollIntoView({
+            behavior: "smooth",
+            block: "nearest"
+        });
+    }
+
+    function hideNotice() {
+        notice.textContent = "";
+        notice.className = "notice";
+    }
+
+   async function fetchJson(url, options = {}) {
+    const currentToken =
+        getPatientAuthToken();
+
+    const headers = {
+        ...(options.headers || {})
+    };
+
+    if (currentToken) {
+        headers.Authorization = `Bearer ${currentToken}`;
+    }
+
+    const response = await fetch(url, {
+        ...options,
+        headers
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (response.status === 401 || response.status === 403) {
+        throw new Error(
+            data.error || "Пациент аккаунтына қайта кіріңіз."
+        );
+    }
+
+    if (!response.ok) {
+        throw new Error(
+            data.error || data.message ||
+            `Сервер қатесі: ${response.status}`
+        );
+    }
+
+    return data;
+}
+
+    function unwrapList(data, key) {
+        if (Array.isArray(data)) return data;
+        if (Array.isArray(data[key])) return data[key];
+        return [];
+    }
+
+    function getClinicId(doctor) {
+        return doctor.clinic_id ?? doctor.clinicId ?? doctor.clinicID ?? null;
+    }
+
+    function getDoctorName(doctor) {
+        return doctor.full_name ||
+            doctor.fullName ||
+            doctor.doctor_name ||
+            doctor.name ||
+            "Дәрігер";
+    }
+
+    function getClinicName(clinic) {
+        return clinic.name ||
+            clinic.clinic_name ||
+            clinic.title ||
+            "Клиника";
+    }
+
+    function getClinicType(clinic) {
+        const type = String(
+            clinic.type ||
+            clinic.clinic_type ||
+            clinic.ownership ||
+            clinic.category ||
+            ""
+        ).toLowerCase();
+
+        if (
+            type.includes("public") ||
+            type.includes("state") ||
+            type.includes("мемлекет")
+        ) {
+            return "Мемлекеттік клиника";
+        }
+
+        if (
+            type.includes("private") ||
+            type.includes("жеке")
+        ) {
+            return "Жеке клиника";
+        }
+
+        return "";
+    }
+
+    async function loadClinics() {
+        clinicSelect.disabled = true;
+        clinicSelect.innerHTML =
+            '<option value="">Клиникалар жүктелуде...</option>';
+
+        const data = await fetchJson(`${API_URL}/clinics`);
+        allClinics = unwrapList(data, "clinics");
+
+        clinicSelect.innerHTML =
+            '<option value="">Клиниканы таңдаңыз</option>';
+
+        allClinics.forEach((clinic) => {
+            const option = document.createElement("option");
+            option.value = String(clinic.id);
+            option.textContent = getClinicName(clinic);
+            clinicSelect.appendChild(option);
+        });
+
+        clinicSelect.disabled = allClinics.length === 0;
+
+        if (allClinics.length === 0) {
+            clinicHelp.textContent =
+                "Әзірге клиникалар табылмады.";
+        } else {
+            clinicHelp.textContent =
+                `Қолжетімді клиникалар саны: ${allClinics.length}.`;
+        }
+    }
+
+    async function loadDoctors() {
+        doctorSelect.disabled = true;
+        doctorSelect.innerHTML =
+            '<option value="">Дәрігерлер жүктелуде...</option>';
+
+        const data = await fetchJson(`${API_URL}/doctors`);
+        allDoctors = unwrapList(data, "doctors");
+
+        filterDoctors();
+    }
+
+    function showSelectedClinic(clinic) {
+        if (!clinic) {
+            clinicInfo.classList.remove("visible");
+            clinicName.textContent = "";
+            clinicDetails.textContent = "";
+            return;
+        }
+
+        clinicName.textContent = getClinicName(clinic);
+
+        const details = [
+            getClinicType(clinic),
+            clinic.address || clinic.location || "",
+            clinic.phone || clinic.phone_number || ""
+        ].filter(Boolean);
+
+        clinicDetails.textContent =
+            details.join(" · ") || "Клиника туралы қосымша ақпарат көрсетілмеген.";
+
+        clinicInfo.classList.add("visible");
+    }
+
+    function filterDoctors() {
+        const selectedClinicId = clinicSelect.value;
+
+        doctorSelect.innerHTML =
+            '<option value="">Дәрігерді таңдаңыз</option>';
+
+        doctorSelect.disabled = true;
+
+        const clinic = allClinics.find(
+            (item) => String(item.id) === selectedClinicId
+        );
+
+        showSelectedClinic(clinic);
+
+        if (!selectedClinicId) {
+            doctorHelp.textContent =
+                "Алдымен клиниканы таңдаңыз.";
+            return;
+        }
+
+        const filteredDoctors = allDoctors.filter((doctor) => {
+            const doctorClinicId = getClinicId(doctor);
+
+            return doctorClinicId != null &&
+                String(doctorClinicId) === selectedClinicId;
+        });
+
+        filteredDoctors.forEach((doctor) => {
+            const option = document.createElement("option");
+            option.value = String(doctor.id);
+
+            const specialty = doctor.specialty ||
+                doctor.specialization ||
+                "Мамандығы көрсетілмеген";
+
+            option.textContent =
+                `${getDoctorName(doctor)} — ${specialty}`;
+
+            doctorSelect.appendChild(option);
+        });
+
+        doctorSelect.disabled = filteredDoctors.length === 0;
+
+        if (filteredDoctors.length === 0) {
+            doctorSelect.innerHTML =
+                '<option value="">Бұл клиникада дәрігер табылмады</option>';
+
+            doctorHelp.textContent =
+                "Клиникаға тіркелген дәрігерлер жоқ немесе сервер оларды клиника идентификаторымен қайтармайды.";
+        } else {
+            doctorHelp.textContent =
+                `Осы клиникадағы дәрігерлер саны: ${filteredDoctors.length}.`;
+        }
+    }
+
+    const slotTime = document.getElementById("slotTime");
+    const slotMessage = document.getElementById("slotMessage");
+    let slotRequest = 0;
+    let slotsReady = true;
+
+    async function refreshSlots() {
+        const request = ++slotRequest;
+        const doctor = doctorSelect.value;
+        const date = dateInput.value;
+        slotTime.replaceChildren(new Option("Уақытты таңдаңыз", ""));
+        slotTime.disabled = true;
+        slotTime.required = false;
+        slotTime.hidden = true;
+        timeInput.hidden = false;
+        timeInput.required = true;
+        slotMessage.textContent = "";
+        slotsReady = !doctor || !date;
+        if (slotsReady) return;
+        slotMessage.textContent = "Бос уақыттар жүктелуде…";
+
+        try {
+            const availability = await fetchJson(`${API_URL}/doctors/${encodeURIComponent(doctor)}/slots?date=${encodeURIComponent(date)}`);
+            if (request !== slotRequest) return;
+            slotsReady = true;
+            if (!availability.configured) {
+                slotMessage.textContent = "Дәрігердің кестесі жарияланбаған. Уақытты қолмен таңдаңыз.";
+                return;
+            }
+            timeInput.hidden = true;
+            timeInput.required = false;
+            slotTime.hidden = false;
+            slotTime.disabled = false;
+            slotTime.required = true;
+            availability.slots.forEach(slot => slotTime.add(new Option(slot.time, slot.time)));
+            slotMessage.textContent = availability.slots.length ? "Астана уақыты" : "Бұл күні бос уақыт жоқ.";
+        } catch (error) {
+            if (request === slotRequest) slotMessage.textContent = error.message;
+        }
+    }
+
+    doctorSelect.addEventListener("change", refreshSlots);
+    dateInput.addEventListener("change", refreshSlots);
+    clinicSelect.addEventListener("change", () => {
+        hideNotice();
+        filterDoctors();
+        refreshSlots();
+    });
+
+    async function initializePage() {
+        try {
+            await Promise.all([
+                loadClinics(),
+                loadDoctors()
+            ]);
+
+            const params = new URLSearchParams(location.search);
+            const clinic = allClinics.find(item => String(item.id) === params.get("clinicId") ||
+                 getClinicName(item) === params.get("clinicName"));
+            if (clinic) clinicSelect.value = String(clinic.id);
+            // Екі тізім де жүктелген соң сүзгіні жаңартамыз.
+            filterDoctors();
+            const specialty = params.get("specialty")?.toLowerCase();
+            const suggested = allDoctors.find(item => String(getClinicId(item)) === clinicSelect.value &&
+                (String(item.id) === params.get("doctorId") || item.specialty?.toLowerCase() === specialty));
+            if (suggested) doctorSelect.value = String(suggested.id);
+            refreshSlots();
+        } catch (error) {
+            console.error("MEDCARE деректерін жүктеу қатесі:", error);
+
+            showNotice(
+                `${error.message}`
+            );
+
+            clinicSelect.disabled = true;
+            doctorSelect.disabled = true;
+
+            clinicSelect.innerHTML =
+                '<option value="">Клиникаларды жүктеу қатесі</option>';
+
+            doctorSelect.innerHTML =
+                '<option value="">Дәрігерлер қолжетімсіз</option>';
+        }
+    }
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        hideNotice();
+
+        const selectedClinicId = clinicSelect.value;
+        const selectedDoctorId = doctorSelect.value;
+        const appointmentDate = dateInput.value;
+        const appointmentTime = slotTime.hidden ? timeInput.value : slotTime.value;
+        if (!slotsReady) {
+            showNotice("Бос уақыттарды қайта жүктеу үшін күнді немесе дәрігерді таңдаңыз.");
+            return;
+        }
+
+        const fullName = document.getElementById("fullName").value.trim();
+        const phone = document.getElementById("phone").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const comment = document.getElementById("comment").value.trim();
+
+        if (!selectedClinicId) {
+            showNotice("Алдымен клиниканы таңдаңыз.");
+            return;
+        }
+
+        if (!selectedDoctorId) {
+            showNotice("Таңдалған клиникадағы дәрігерді таңдаңыз.");
+            return;
+        }
+
+        if (!appointmentDate || !appointmentTime) {
+            showNotice("Қабылдау күні мен уақытын таңдаңыз.");
+            return;
+        }
+
+        if (appointmentDate < getLocalToday()) {
+            showNotice("Өткен күнге жазылуға болмайды.");
+            return;
+        }
+
+        if (!fullName || !phone) {
+            showNotice("Аты-жөніңізді және телефон нөміріңізді енгізіңіз.");
+            return;
+        }
+
+        const chosenDoctor = allDoctors.find(
+            (doctor) => String(doctor.id) === selectedDoctorId
+        );
+
+        // Жіберер алдында дәрігердің клиникасын қайта тексереміз.
+        if (
+            !chosenDoctor ||
+            String(getClinicId(chosenDoctor)) !== selectedClinicId
+        ) {
+            showNotice(
+                "Дәрігер таңдалған клиникаға тиесілі емес. Клиника мен дәрігерді қайта таңдаңыз."
+            );
+            return;
+        }
+
+        const payload = {
+            clinicId: Number(selectedClinicId),
+            doctorId: Number(selectedDoctorId),
+            appointmentDate,
+            appointmentTime,
+            fullName,
+            phone,
+            email,
+            comment
+        };
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Жазба сақталуда...";
+
+        try {
+            const result = await fetchJson(
+                `${API_URL}/appointments`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(payload)
+                }
+            );
+
+            if (result.success === false) {
+                throw new Error(
+                    result.error || result.message ||
+                    "Жазбаны сақтау мүмкін болмады."
+                );
+            }
+
+            showNotice(
+                result.message ||
+                "Қабылдауға жазылу сұрауы сәтті жіберілді.",
+                "success"
+            );
+
+            // Сервердегі жазба сәтті сақталғаннан кейін ғана
+            // жергілікті тізімге қосамыз.
+            try {
+                const stored = JSON.parse(
+                    localStorage.getItem("appointments") || "[]"
+                );
+
+                stored.push({
+                    id: result.appointment?.id ?? result.id ?? Date.now(),
+                    clinicId: Number(selectedClinicId),
+                    clinicName: getClinicName(
+                        allClinics.find(
+                            (clinic) =>
+                                String(clinic.id) === selectedClinicId
+                        )
+                    ),
+                    doctorId: Number(selectedDoctorId),
+                    doctorName: getDoctorName(chosenDoctor),
+                    appointmentDate,
+                    appointmentTime,
+                    date: appointmentDate,
+                    time: appointmentTime,
+                    status: result.appointment?.status || "pending"
+                });
+
+                localStorage.setItem(
+                    "appointments",
+                    JSON.stringify(stored)
+                );
+            } catch (storageError) {
+                console.warn(
+                    "Жергілікті тізімді жаңарту мүмкін болмады:",
+                    storageError
+                );
+            }
+
+            form.reset();
+            showSelectedClinic(null);
+
+            doctorSelect.innerHTML =
+                '<option value="">Алдымен клиниканы таңдаңыз</option>';
+
+            doctorSelect.disabled = true;
+            dateInput.min = getLocalToday();
+
+            // Сервер растағаннан кейін жазбалар бетіне өтеміз.
+            setTimeout(() => {
+                window.location.href = "appointments.html";
+            }, 1200);
+        } catch (error) {
+            console.error("Қабылдауға жазылу қатесі:", error);
+
+            showNotice(
+                error.message ||
+                "Серверге қосылу немесе жазбаны сақтау мүмкін болмады."
+            );
+        } finally {
+            submitButton.disabled = false;
+            submitButton.innerHTML =
+                'Қабылдауға жазылу <span>→</span>';
+        }
+    });
+
+    initializePage();
+</script>
+</body>
+</html>

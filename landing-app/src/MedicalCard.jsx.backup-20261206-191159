@@ -1,0 +1,66 @@
+import { useEffect, useState } from 'react';
+
+export default function MedicalCard() {
+  const token = localStorage.getItem('medcare_patient_token');
+  const [records, setRecords] = useState(null);
+  const [message, setMessage] = useState('');
+  const [downloading, setDownloading] = useState(null);
+
+  useEffect(() => {
+    if (!token) return;
+    const controller = new AbortController();
+    fetch('/api/medical-records', { headers: { Authorization: `Bearer ${token}` }, signal: controller.signal })
+      .then(async response => {
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || 'Медициналық карта ашылмады.');
+        return result;
+      })
+      .then(setRecords)
+      .catch(error => { if (!controller.signal.aborted) setMessage(error.message); });
+    return () => controller.abort();
+  }, [token]);
+
+  async function download(id) {
+    setMessage('');
+    setDownloading(id);
+    try {
+      const res = await fetch(`/api/medical-records/${id}/pdf`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error('PDF жүктеу мүмкін болмады.');
+      const url = URL.createObjectURL(await res.blob());
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `medcare-${id}.pdf`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setDownloading(null);
+    }
+  }
+
+  return (
+    <main className="medical-card">
+      <nav><a href="/index.html">Басты бет</a> · <a href="/appointments.html">Менің қабылдауларым</a></nav>
+      <h1>Электрондық медициналық карта</h1>
+      {!token && <p>Картаны көру үшін <a href="/welcome/#auth-card">пациент ретінде кіріңіз</a>.</p>}
+      {token && !records && !message && <p>Медициналық карта жүктелуде…</p>}
+      {message && <p role="alert">{message} <a href="/welcome/#auth-card">Кіру</a></p>}
+      {records?.length === 0 && <p>Медициналық қорытындылар әлі жоқ.</p>}
+      {records?.map(record => (
+        <article key={record.appointment_id}>
+          <h2>{record.appointment.doctor.user.full_name} · {record.appointment.appointment_date}</h2>
+          <dl>
+            <dt>Диагноз</dt><dd>{record.diagnosis}</dd>
+            <dt>Емдеу жоспары</dt><dd>{record.treatment}</dd>
+            <dt>Қорытынды</dt><dd>{record.conclusion}</dd>
+          </dl>
+          <button className="primary-button" type="button" disabled={downloading === record.appointment_id}
+            onClick={() => download(record.appointment_id)}>PDF жүктеу</button>
+        </article>
+      ))}
+    </main>
+  );
+}

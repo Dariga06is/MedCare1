@@ -1,0 +1,235 @@
+import 'reflect-metadata';
+import { Body, Controller, Delete, Get, Inject, Module, Param, Post, Put, Query, Req, Res } from '@nestjs/common';
+import { ApiBearerAuth, ApiBody, ApiProduces, ApiTags } from '@nestjs/swagger';
+import PDFDocument from 'pdfkit';
+import { fileURLToPath } from 'node:url';
+import { identify, MedicalService, positiveId } from './medical.js';
+
+const font = fileURLToPath(new URL('../assets/DejaVuSans.ttf', import.meta.url));
+
+class MedicalController {
+  constructor(service) { this.service = service; }
+
+  availability(id, date) { return this.service.slots(positiveId(id), date); }
+
+  async schedule(req) {
+    const { doctorId } = await identify(req, ['doctor']);
+    return this.service.slots(doctorId, undefined, true);
+  }
+
+  async addSlot(req, body) {
+    const { doctorId } = await identify(req, ['doctor']);
+    return this.service.addSlot(doctorId, body);
+  }
+
+  async deleteSlot(req, id) {
+    const { doctorId } = await identify(req, ['doctor']);
+    return this.service.deleteSlot(doctorId, positiveId(id));
+  }
+
+  async saveRecord(req, id, body) {
+    const { doctorId } = await identify(req, ['doctor']);
+    return this.service.saveRecord(doctorId, positiveId(id), body);
+  }
+
+  async records(req) {
+    return this.service.records(await identify(req, ['patient', 'doctor']));
+  }
+
+  async pdf(req, id, res) {
+    const [record] = await this.service.records(await identify(req, ['patient', 'doctor']), positiveId(id));
+    const appointment = record.appointment;
+    const document = new PDFDocument({ size: 'A4', margin: 52 });
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `attachment; filename="medcare-${record.appointment_id}.pdf"`,
+    });
+    document.pipe(res);
+    document.font(font);
+
+    const blue = '#14558d';
+    const dark = '#173b55';
+    const width = document.page.width - 104;
+
+    const patient = appointment.patient;
+    const doctor = appointment.doctor;
+    const clinic = doctor.clinic;
+
+    function ensureSpace(height) {
+      if (document.y + height >
+          document.page.height - 52) {
+        document.addPage();
+      }
+    }
+
+    function section(title) {
+      document.moveDown(0.8);
+      ensureSpace(60);
+
+      const y = document.y;
+
+      document.rect(52, y, width, 27)
+        .fill('#eaf4fb');
+
+      document.fillColor(blue)
+        .fontSize(11)
+        .text(title, 62, y + 7, {
+          width: width - 20
+        });
+
+      document.x = 52;
+      document.y = y + 35;
+    }
+
+    function field(label, value) {
+      ensureSpace(55);
+
+      document.x = 52;
+
+      document.fontSize(9)
+        .fillColor('#64748b')
+        .text(label, { width });
+
+      document.moveDown(0.25);
+
+      document.fontSize(11)
+        .fillColor(dark)
+        .text(String(value || 'Көрсетілмеген'), {
+          width,
+          lineGap: 3
+        });
+
+      document.moveDown(0.6);
+
+      const y = document.y;
+
+      document.moveTo(52, y)
+        .lineTo(52 + width, y)
+        .lineWidth(0.5)
+        .strokeColor('#dce6ef')
+        .stroke();
+
+      document.moveDown(0.5);
+    }
+
+    document.fillColor(blue)
+      .fontSize(26)
+      .text('MedCare');
+
+    document.fontSize(10)
+      .fillColor('#64748b')
+      .text('Электрондық медициналық жүйе');
+
+    document.moveDown();
+
+    document.moveTo(52, document.y)
+      .lineTo(52 + width, document.y)
+      .lineWidth(2)
+      .strokeColor(blue)
+      .stroke();
+
+    document.moveDown();
+
+    document.fontSize(18)
+      .fillColor(dark)
+      .text('МЕДИЦИНАЛЫҚ КАРТА', {
+        align: 'center'
+      });
+
+    document.moveDown(0.4);
+
+    document.fontSize(10)
+      .fillColor('#64748b')
+      .text('Амбулаториялық қабылдау бойынша медициналық үзінді', {
+        align: 'center'
+      });
+
+    document.moveDown();
+
+    document.fontSize(10)
+      .fillColor(dark)
+      .text(`Құжат № ${record.appointment_id}`);
+
+    section('01. Пациент туралы мәліметтер');
+
+    field('Аты-жөні', patient.user.full_name);
+    field('Туған күні', patient.birth_date);
+    field('Телефон', patient.phone);
+    field('Қала', patient.city);
+
+    section('02. Медициналық ұйым және дәрігер');
+
+    field('Медициналық ұйым', clinic?.name);
+    field('Мекенжайы', clinic?.address);
+    field('Дәрігер', doctor.user.full_name);
+    field('Мамандығы', doctor.specialty);
+
+    field(
+      'Қабылдау күні мен уақыты',
+      `${appointment.appointment_date} ${appointment.appointment_time}`
+    );
+
+    section('03. Медициналық қорытынды');
+
+    field('Пациенттің шағымдары', record.complaints);
+    field('Тексеру нәтижелері', record.examination);
+    field('Диагноз', record.diagnosis);
+    field('АХЖ-10 коды', record.icd_code);
+    field('Емдеу жоспары', record.treatment);
+    field('Дәрігердің ұсыныстары', record.recommendations);
+    field('Қайта қабылдау күні', record.follow_up_date);
+    field('Қорытынды', record.conclusion);
+
+    ensureSpace(85);
+
+    document.moveDown();
+
+    document.fontSize(11)
+      .fillColor(dark)
+      .text(`Емдеуші дәрігер: ${doctor.user.full_name}`);
+
+    document.moveDown();
+
+    document.fontSize(9)
+      .fillColor('#64748b')
+      .text('MedCare жүйесінде қалыптастырылған медициналық үзінді.');
+
+    document.text(
+      'Құжат жасалған күн: ' +
+      new Date().toLocaleDateString('kk-KZ', {
+        timeZone: 'Asia/Almaty'
+      })
+    );
+
+    document.end();
+  }
+}
+
+Controller('api')(MedicalController);
+ApiTags('Қабылдау және медициналық карта')(MedicalController);
+Inject(MedicalService)(MedicalController, undefined, 0);
+const controller = MedicalController.prototype;
+
+function route(name, method, args, { secured = true, body, pdf = false } = {}) {
+  const descriptor = Object.getOwnPropertyDescriptor(controller, name);
+  Reflect.defineMetadata('design:paramtypes', args.map(() => Object), controller, name);
+  args.forEach((decorator, index) => decorator(controller, name, index));
+  method(controller, name, descriptor);
+  if (secured) ApiBearerAuth()(controller, name, descriptor);
+  if (body) ApiBody({ schema: {
+    type: 'object', required: body, properties: Object.fromEntries(body.map(key => [key, { type: 'string' }])),
+  } })(controller, name, descriptor);
+  if (pdf) ApiProduces('application/pdf')(controller, name, descriptor);
+}
+
+route('availability', Get('doctors/:id/slots'), [Param('id'), Query('date')], { secured: false });
+route('schedule', Get('doctor/schedule'), [Req()]);
+route('addSlot', Post('doctor/schedule'), [Req(), Body()], { body: ['date', 'time'] });
+route('deleteSlot', Delete('doctor/schedule/:id'), [Req(), Param('id')]);
+route('saveRecord', Put('doctor/appointments/:id/record'), [Req(), Param('id'), Body()],
+  { body: ['diagnosis', 'treatment', 'conclusion'] });
+route('records', Get('medical-records'), [Req()]);
+route('pdf', Get('medical-records/:id/pdf'), [Req(), Param('id'), Res()], { pdf: true });
+
+export class AppModule {}
+Module({ controllers: [MedicalController], providers: [MedicalService] })(AppModule);
